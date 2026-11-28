@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeraBox Link Fixer & Opener</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 540px;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    h1 {
+      font-size: 1.25rem;
+      margin: 0 0 6px;
+    }
+    p.sub {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin: 0 0 18px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    }
+    button {
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background: #7c3aed;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    button:hover {
+      background: #6d28d9;
+    }
+    #status {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #475569;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>TeraBox Link Fixer</h1>
+    <p class="sub">Pastes from clipboard, fixes the URL, copies it back, and opens Tera Downloader.</p>
+
+    <div class="row">
+      <input type="text" id="urlBox" placeholder="Paste TeraBox link here..." />
+      <button id="pasteBtn">Paste &amp; Open</button>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const TARGET_WEBSITE = "https://tera-downloader.com/#downloader";
+
+    const urlBox = document.getElementById("urlBox");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const statusEl = document.getElementById("status");
+
+    // Replaces http/https and optional www. variants of teraboxlinke.com/x
+    function fixUrl(raw) {
+      return raw.trim().replace(
+        /^https?:\/\/(www\.)?teraboxlinke\.com\/x/i,
+        "https://teraboxlink.com/s"
+      );
+    }
+
+    // Auto-fix if the user types or manually pastes into the box
+    urlBox.addEventListener("input", () => {
+      const updated = fixUrl(urlBox.value);
+      if (updated !== urlBox.value) {
+        urlBox.value = updated;
+        statusEl.textContent = "Link fixed in textbox.";
+      }
+    });
+
+    // Main button: Read clipboard -> Fix URL -> Copy back -> Open tera-downloader.com
+    pasteBtn.addEventListener("click", async () => {
+      try {
+        const clipText = await navigator.clipboard.readText();
+        if (!clipText.trim()) {
+          statusEl.textContent = "Clipboard is empty.";
+          return;
+        }
+
+        const updatedUrl = fixUrl(clipText);
+        urlBox.value = updatedUrl;
+
+        await navigator.clipboard.writeText(updatedUrl);
+        statusEl.textContent = "Fixed URL copied! Opening Tera Downloader — tap Paste there.";
+
+        window.open(TARGET_WEBSITE, "_blank", "noopener,noreferrer");
+      } catch (err) {
+        statusEl.textContent = "Clipboard permission blocked. Paste manually into the box above.";
+        console.error(err);
+      }
+    });
+  </script>
+
+</body>
+</html>
